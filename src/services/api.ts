@@ -95,7 +95,8 @@ export const ElectricianService = {
               warrantyMonths: 24
             },
             qcPassed: true,
-            verificationCode: cert.verificationCode || 'V-CODE'
+            verificationCode: cert.verificationCode || 'V-CODE',
+            electricianAmount: cert.electricianAmount !== undefined ? Number(cert.electricianAmount) : 50
           }
         };
       }
@@ -137,11 +138,13 @@ export const ElectricianService = {
     productName: string;
     modelNumber: string;
     batchNumber: string;
+    amount?: number;
     electrician: ElectricianProfile;
   }): Promise<{ success: boolean; utr: string }> {
     const match = params.serialNumber.match(/GA-[A-Z0-9]{2,4}-\d{6}-B\d{2,4}-\d{3,5}/i);
     const cleanSerial = match ? match[0].toUpperCase() : params.serialNumber.trim().toUpperCase();
     const utr = `GA-UTR-${Math.floor(100000 + Math.random() * 900000)}`;
+    let rewardAmount = params.amount !== undefined ? Number(params.amount) : 50;
 
     // Post to backend so admin can view and approve with 1 click
     try {
@@ -152,11 +155,14 @@ export const ElectricianService = {
           electricianName: params.electrician.name,
           electricianPhone: params.electrician.phone,
           electricianUpiId: params.electrician.upiId,
-          amount: 50
+          amount: rewardAmount
         })
       });
       const json = await res.json();
       if (json && json.success) {
+        if (json.data?.amount !== undefined) {
+          rewardAmount = Number(json.data.amount);
+        }
         console.log('⚡ [CLAIM POSTED]', json.message);
       }
     } catch (e) {
@@ -169,7 +175,7 @@ export const ElectricianService = {
       productName: params.productName,
       modelNumber: params.modelNumber,
       batchNumber: params.batchNumber,
-      amount: 50,
+      amount: rewardAmount,
       claimedAt: new Date().toISOString(),
       status: 'credited',
       utrNumber: utr,

@@ -36,6 +36,7 @@ export interface FanUnitDetails {
   };
   qcPassed: boolean;
   verificationCode: string;
+  electricianAmount?: number;
   alreadyClaimed?: boolean;
   claimedBy?: string;
   claimedAt?: string;

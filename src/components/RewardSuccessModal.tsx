@@ -29,7 +29,7 @@ export const RewardSuccessModal: React.FC<RewardSuccessModalProps> = ({
             ₹{claim.amount} Cashback Claimed!
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Details sent to Grand Air Admin. ₹50 will be credited to your linked UPI.
+            Details sent to Grand Air Admin. ₹{claim.amount} will be credited to your linked UPI.
           </p>
         </div>
 

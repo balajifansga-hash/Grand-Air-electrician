@@ -70,6 +70,7 @@ export const App: React.FC = () => {
       productName: unit.productName,
       modelNumber: unit.modelNumber,
       batchNumber: unit.batchNumber,
+      amount: unit.electricianAmount,
       electrician: currentProfile
     });
 
