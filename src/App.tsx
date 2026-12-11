@@ -80,6 +80,9 @@ export const App: React.FC = () => {
       const latest = allClaims.find(c => c.serialNumber === unit.serialNumber) || allClaims[0];
       setSuccessClaim(latest);
       setIsScannerOpen(false);
+    } else {
+      setErrorMessage(submitResult.message || 'This fan has already been claimed by another electrician.');
+      setIsScannerOpen(false);
     }
   };
 

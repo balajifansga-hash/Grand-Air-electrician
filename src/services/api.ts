@@ -78,6 +78,18 @@ export const ElectricianService = {
 
       if (json && json.genuine) {
         const cert = json.certificate || {};
+        if (
+          cert.electricianClaim &&
+          (cert.electricianClaim.electricianName || cert.electricianClaim.electricianPhone)
+        ) {
+          return {
+            success: false,
+            message: `This fan (${cleanSerial}) has already been claimed by ${
+              cert.electricianClaim.electricianName || 'another electrician'
+            }. Each fan can only be claimed once!`
+          };
+        }
+
         return {
           success: true,
           data: {
@@ -140,7 +152,7 @@ export const ElectricianService = {
     batchNumber: string;
     amount?: number;
     electrician: ElectricianProfile;
-  }): Promise<{ success: boolean; utr: string }> {
+  }): Promise<{ success: boolean; utr: string; message?: string }> {
     const match = params.serialNumber.match(/GA-[A-Z0-9]{2,4}-\d{6}-B\d{2,4}-\d{3,5}/i);
     const cleanSerial = match ? match[0].toUpperCase() : params.serialNumber.trim().toUpperCase();
     const utr = `GA-UTR-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -159,12 +171,17 @@ export const ElectricianService = {
         })
       });
       const json = await res.json();
-      if (json && json.success) {
-        if (json.data?.amount !== undefined) {
-          rewardAmount = Number(json.data.amount);
-        }
-        console.log('⚡ [CLAIM POSTED]', json.message);
+      if (!res.ok || !json?.success) {
+        return {
+          success: false,
+          utr: '',
+          message: json?.message || `Serial ${cleanSerial} has already been claimed.`
+        };
       }
+      if (json.data?.amount !== undefined) {
+        rewardAmount = Number(json.data.amount);
+      }
+      console.log('⚡ [CLAIM POSTED]', json.message);
     } catch (e) {
       console.warn('Backend claim failed, keeping local copy:', e);
     }
