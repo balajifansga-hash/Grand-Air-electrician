@@ -78,20 +78,9 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
           </h2>
           <p className="text-xs text-slate-500 mt-1 leading-relaxed">
             {initialProfile 
-              ? 'Update your mobile number and confirm it is linked to your UPI account for ₹50 instant cashback.' 
-              : 'Register your technician details once. Every time you install and scan a Grand Air fan, ₹50 will be credited directly to your UPI-linked mobile number!'}
+              ? 'Update your mobile number and confirm it is linked to your UPI account for instant installation cashback.' 
+              : 'Register your technician details once. Every time you install and scan a Grand Air fan, the installation cashback will be credited directly to your UPI-linked mobile number!'}
           </p>
-        </div>
-
-        {/* ₹50 Benefit Callout */}
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-sm shadow-sm flex-shrink-0">
-            ₹50
-          </div>
-          <div className="text-xs">
-            <div className="font-extrabold text-emerald-900">Guaranteed Instant Payout</div>
-            <div className="text-emerald-700 text-[11px]">Instant bank transfer per genuine fan installed.</div>
-          </div>
         </div>
 
         {error && (
@@ -145,7 +134,7 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
                 className="mt-0.5 w-4 h-4 rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500 cursor-pointer flex-shrink-0"
               />
               <span className="text-xs font-semibold text-emerald-950 leading-relaxed">
-                I confirm that the mobile number provided above{phone.trim() ? ` (${phone.trim()})` : ''} is my active UPI payment number (GPay / PhonePe / Paytm) for receiving ₹50 cashback. *
+                I confirm that the mobile number provided above{phone.trim() ? ` (${phone.trim()})` : ''} is my active UPI payment number (GPay / PhonePe / Paytm) for receiving installation cashback. *
               </span>
             </label>
           </div>

@@ -77,7 +77,7 @@ export const ElectricianDashboard: React.FC<ElectricianDashboardProps> = ({
               ₹{totalEarnings}
             </div>
             <div className="text-[11px] text-emerald-700 font-medium mt-1">
-              ₹50 credited per installed fan
+              Cashback credited per installed fan
             </div>
           </div>
         </div>
@@ -102,8 +102,8 @@ export const ElectricianDashboard: React.FC<ElectricianDashboardProps> = ({
             <Sparkles className="w-3.5 h-3.5 text-amber-600" />
             <span>Reward Rate</span>
           </div>
-          <div className="text-3xl sm:text-4xl font-black text-amber-600 font-mono mt-2">
-            ₹50 / Fan
+          <div className="text-2xl sm:text-3xl font-black text-amber-600 font-mono mt-2">
+            Per Fan Model
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
             Instant 2-second bank transfer
@@ -123,7 +123,7 @@ export const ElectricianDashboard: React.FC<ElectricianDashboardProps> = ({
             Installing a Grand Air Fan Today?
           </h2>
           <p className="text-xs sm:text-sm text-emerald-100 leading-relaxed">
-            Scan the unique QR voucher placed inside the motor canopy to receive your ₹50 instant installation reward directly to <strong className="text-white underline font-mono">{profile.upiId}</strong>.
+            Scan the unique QR voucher placed inside the motor canopy to receive your instant installation reward directly to <strong className="text-white underline font-mono">{profile.upiId}</strong>.
           </p>
 
           <div className="pt-2">
@@ -132,7 +132,7 @@ export const ElectricianDashboard: React.FC<ElectricianDashboardProps> = ({
               className="w-full sm:w-auto px-8 py-4 bg-white hover:bg-slate-100 text-emerald-950 font-black text-xs sm:text-sm rounded-2xl shadow-xl shadow-black/10 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5 cursor-pointer active:scale-95"
             >
               <QrCode className="w-5 h-5 text-emerald-700" />
-              <span>SCAN MOTOR CANOPY QR (CLAIM ₹50)</span>
+              <span>SCAN MOTOR CANOPY QR (CLAIM CASHBACK)</span>
             </button>
           </div>
         </div>
@@ -160,7 +160,7 @@ export const ElectricianDashboard: React.FC<ElectricianDashboardProps> = ({
             <div>
               <div className="text-sm font-bold text-slate-800">No Fans Scanned Yet</div>
               <div className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                Click the "Scan Motor Canopy QR" button above to scan your first fan and earn ₹50!
+                Click the "Scan Motor Canopy QR" button above to scan your first fan and earn cashback!
               </div>
             </div>
             <button

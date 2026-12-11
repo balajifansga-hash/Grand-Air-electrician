@@ -33,7 +33,7 @@ export const ElectricianNavbar: React.FC<ElectricianNavbarProps> = ({
               </span>
             </div>
             <div className="text-[10px] text-slate-400 font-semibold tracking-tight">
-              Technician Partner Club • ₹50 UPI Cashback
+              Technician Partner Club • Instant UPI Cashback
             </div>
           </div>
         </div>
@@ -80,7 +80,7 @@ export const ElectricianNavbar: React.FC<ElectricianNavbarProps> = ({
           </div>
         ) : (
           <div className="text-xs text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
-            ₹50 Instant UPI Cashback
+            Instant UPI Cashback
           </div>
         )}
       </div>

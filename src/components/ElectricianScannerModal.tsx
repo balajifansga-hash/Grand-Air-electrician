@@ -96,7 +96,7 @@ export const ElectricianScannerModal: React.FC<ElectricianScannerModalProps> = (
             </div>
             <div>
               <h3 className="text-sm font-black text-slate-900">Scan Fan Canopy QR Code</h3>
-              <p className="text-[11px] text-slate-500">Inside-canopy voucher for ₹50 Cashback</p>
+              <p className="text-[11px] text-slate-500">Inside-canopy voucher for Instant Cashback</p>
             </div>
           </div>
 

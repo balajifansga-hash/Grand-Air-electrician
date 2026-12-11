@@ -66,13 +66,13 @@ export const ElectricianService = {
     if (this.isSerialAlreadyClaimed(cleanSerial)) {
       return {
         success: false,
-        message: `Serial ${cleanSerial} has already been claimed for ₹50 cashback by you!`
+        message: `Serial ${cleanSerial} has already been claimed by you!`
       };
     }
 
     try {
       const res = await fetch(`${API_BASE}/verify/${encodeURIComponent(cleanSerial)}`, {
-        signal: AbortSignal.timeout(6000)
+        signal: AbortSignal.timeout(25000)
       });
       const json = await res.json();
 
