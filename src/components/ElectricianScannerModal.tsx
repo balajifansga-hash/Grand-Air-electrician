@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Camera, CameraOff, X, QrCode, Search, AlertCircle, Sparkles } from 'lucide-react';
+import { Camera, CameraOff, X, QrCode, Search, AlertCircle } from 'lucide-react';
 
 interface ElectricianScannerModalProps {
   onScanComplete: (serial: string) => void;
@@ -142,7 +142,7 @@ export const ElectricianScannerModal: React.FC<ElectricianScannerModalProps> = (
               type="text"
               value={manualSerial}
               onChange={(e) => setManualSerial(e.target.value)}
-              placeholder="e.g. GA-CF-202611-B01-0001"
+              placeholder="Enter serial number printed below QR"
               className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
             />
             <button
@@ -153,21 +153,6 @@ export const ElectricianScannerModal: React.FC<ElectricianScannerModalProps> = (
               <span>Verify</span>
             </button>
           </form>
-
-          {/* Quick Test Pill */}
-          <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-500">
-            <span>Quick Test:</span>
-            <button
-              type="button"
-              onClick={() => {
-                stopCamera();
-                onScanComplete('GA-CF-202611-B01-0001#ELECTRICIAN');
-              }}
-              className="text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded font-mono font-bold transition-all cursor-pointer"
-            >
-              GA-CF-202611-B01-0001
-            </button>
-          </div>
         </div>
       </div>
     </div>

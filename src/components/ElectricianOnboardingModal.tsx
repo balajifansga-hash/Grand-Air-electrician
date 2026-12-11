@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ElectricianProfile } from '../types';
-import { Zap, User, Phone, CreditCard, MapPin, Sparkles, X, ShieldCheck } from 'lucide-react';
+import { Zap, User, Phone, CreditCard, MapPin, X, ShieldCheck } from 'lucide-react';
 
 interface ElectricianOnboardingModalProps {
   initialProfile?: ElectricianProfile | null;
@@ -47,14 +47,6 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
     onSave(profile);
   };
 
-  const handleFillDemo = () => {
-    setName('Senthil Kumar (SK Electricals)');
-    setPhone('9842187654');
-    setUpiId('senthil.kumar@okhdfcbank');
-    setCity('Karur');
-    setError(null);
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fade-in overflow-y-auto">
       <div className="relative w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xl text-slate-900 space-y-6 my-6">
@@ -72,14 +64,6 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center shadow-md shadow-emerald-600/25">
             <Zap className="w-6 h-6 text-white fill-white" />
           </div>
-          <button
-            type="button"
-            onClick={handleFillDemo}
-            className="text-[11px] font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-full flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>Fill Demo Profile</span>
-          </button>
         </div>
 
         {/* Title */}
@@ -123,7 +107,7 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Senthil Kumar (SK Electricals)"
+                placeholder="Enter technician or shop name"
                 className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
               />
             </div>
@@ -141,7 +125,7 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
                 maxLength={10}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                placeholder="e.g. 9842187654"
+                placeholder="Enter 10-digit mobile number"
                 className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-900 font-mono placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
               />
             </div>
@@ -161,7 +145,7 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
                 required
                 value={upiId}
                 onChange={(e) => setUpiId(e.target.value)}
-                placeholder="e.g. senthil.kumar@okhdfcbank"
+                placeholder="Enter your UPI ID"
                 className="w-full bg-emerald-50/50 border border-emerald-300 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-900 font-mono placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition-all font-semibold"
               />
             </div>
@@ -177,7 +161,7 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                placeholder="e.g. Karur, Tamil Nadu"
+                placeholder="Enter city / working area"
                 className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
               />
             </div>
