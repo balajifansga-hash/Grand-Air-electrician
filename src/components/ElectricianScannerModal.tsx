@@ -4,11 +4,15 @@ import { Camera, CameraOff, X, QrCode, Search, AlertCircle } from 'lucide-react'
 interface ElectricianScannerModalProps {
   onScanComplete: (serial: string) => void;
   onClose: () => void;
+  error?: string | null;
+  isVerifying?: boolean;
 }
 
 export const ElectricianScannerModal: React.FC<ElectricianScannerModalProps> = ({
   onScanComplete,
-  onClose
+  onClose,
+  error,
+  isVerifying = false
 }) => {
   const [manualSerial, setManualSerial] = useState('');
   const [isCameraActive, setIsCameraActive] = useState(false);
@@ -132,6 +136,13 @@ export const ElectricianScannerModal: React.FC<ElectricianScannerModalProps> = (
           </div>
         )}
 
+        {error && (
+          <div className="p-3.5 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-800 font-bold flex items-start gap-2 shadow-xs">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
+
         {/* Manual Serial Entry */}
         <div className="border-t border-slate-100 pt-4 space-y-2">
           <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
@@ -147,10 +158,11 @@ export const ElectricianScannerModal: React.FC<ElectricianScannerModalProps> = (
             />
             <button
               type="submit"
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition-all flex items-center gap-1.5 cursor-pointer"
+              disabled={isVerifying}
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
-              <span>Verify</span>
+              <span>{isVerifying ? 'Checking...' : 'Verify'}</span>
             </button>
           </form>
         </div>

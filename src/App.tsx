@@ -15,12 +15,14 @@ export const App: React.FC = () => {
   const [successClaim, setSuccessClaim] = useState<CashbackClaim | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [pendingSerial, setPendingSerial] = useState<string | null>(null);
+  const [isVerifying, setIsVerifying] = useState(false);
 
   // Initialize profile & claims on load
   useEffect(() => {
     const saved = ElectricianService.getProfile();
     if (saved) {
       setProfile(saved);
+      ElectricianService.fetchElectricianClaims(saved.phone).then(setClaims);
     } else {
       setIsProfileModalOpen(true);
     }
@@ -38,10 +40,13 @@ export const App: React.FC = () => {
     }
   }, []);
 
-  const handleSaveProfile = (newProfile: ElectricianProfile) => {
+  const handleSaveProfile = async (newProfile: ElectricianProfile) => {
     ElectricianService.saveProfile(newProfile);
     setProfile(newProfile);
     setIsProfileModalOpen(false);
+    // Sync previous dashboard claims for this mobile number from server
+    const syncedClaims = await ElectricianService.fetchElectricianClaims(newProfile.phone);
+    setClaims(syncedClaims);
     if (pendingSerial) {
       const snToProcess = pendingSerial;
       setPendingSerial(null);
@@ -58,31 +63,35 @@ export const App: React.FC = () => {
       return;
     }
 
-    const verifyResult = await ElectricianService.verifyFanSerial(rawSerial);
-    if (!verifyResult.success || !verifyResult.data) {
-      setErrorMessage(verifyResult.message || 'Unable to verify fan serial. Please try again.');
-      return;
-    }
+    setIsVerifying(true);
+    try {
+      const verifyResult = await ElectricianService.verifyFanSerial(rawSerial);
+      if (!verifyResult.success || !verifyResult.data) {
+        setErrorMessage(verifyResult.message || 'Unable to verify fan serial. Please try again.');
+        return;
+      }
 
-    const unit = verifyResult.data;
-    const submitResult = await ElectricianService.submitCashbackClaim({
-      serialNumber: unit.serialNumber,
-      productName: unit.productName,
-      modelNumber: unit.modelNumber,
-      batchNumber: unit.batchNumber,
-      amount: unit.electricianAmount,
-      electrician: currentProfile
-    });
+      const unit = verifyResult.data;
+      const submitResult = await ElectricianService.submitCashbackClaim({
+        serialNumber: unit.serialNumber,
+        productName: unit.productName,
+        modelNumber: unit.modelNumber,
+        batchNumber: unit.batchNumber,
+        amount: unit.electricianAmount,
+        electrician: currentProfile
+      });
 
-    if (submitResult.success) {
-      const allClaims = ElectricianService.getClaims();
-      setClaims(allClaims);
-      const latest = allClaims.find(c => c.serialNumber === unit.serialNumber) || allClaims[0];
-      setSuccessClaim(latest);
-      setIsScannerOpen(false);
-    } else {
-      setErrorMessage(submitResult.message || 'This fan has already been claimed by another electrician.');
-      setIsScannerOpen(false);
+      if (submitResult.success) {
+        const allClaims = ElectricianService.getClaims();
+        setClaims(allClaims);
+        const latest = allClaims.find(c => c.serialNumber === unit.serialNumber) || allClaims[0];
+        setSuccessClaim(latest);
+        setIsScannerOpen(false);
+      } else {
+        setErrorMessage(submitResult.message || 'This token is already used!');
+      }
+    } finally {
+      setIsVerifying(false);
     }
   };
 
@@ -122,7 +131,10 @@ export const App: React.FC = () => {
           <ElectricianDashboard
             profile={profile}
             claims={claims}
-            onOpenScanner={() => setIsScannerOpen(true)}
+            onOpenScanner={() => {
+              setErrorMessage(null);
+              setIsScannerOpen(true);
+            }}
             onEditProfile={() => setIsProfileModalOpen(true)}
           />
         ) : (
@@ -158,7 +170,12 @@ export const App: React.FC = () => {
       {isScannerOpen && (
         <ElectricianScannerModal
           onScanComplete={handleProcessSerial}
-          onClose={() => setIsScannerOpen(false)}
+          onClose={() => {
+            setErrorMessage(null);
+            setIsScannerOpen(false);
+          }}
+          error={errorMessage}
+          isVerifying={isVerifying}
         />
       )}
 

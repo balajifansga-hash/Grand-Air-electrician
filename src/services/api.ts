@@ -43,8 +43,47 @@ export const ElectricianService = {
 
   saveClaim(claim: CashbackClaim): void {
     const claims = this.getClaims();
-    claims.unshift(claim);
-    localStorage.setItem(STORAGE_KEYS.CLAIMS, JSON.stringify(claims));
+    const filtered = claims.filter(
+      c => c.serialNumber.trim().toUpperCase() !== claim.serialNumber.trim().toUpperCase()
+    );
+    filtered.unshift(claim);
+    localStorage.setItem(STORAGE_KEYS.CLAIMS, JSON.stringify(filtered));
+  },
+
+  async fetchElectricianClaims(phone: string): Promise<CashbackClaim[]> {
+    const cleanPhone = String(phone || '').trim();
+    if (!cleanPhone) return this.getClaims();
+
+    try {
+      const res = await fetch(`${API_BASE}/units/electrician/${encodeURIComponent(cleanPhone)}`, {
+        signal: AbortSignal.timeout(25000)
+      });
+      const json = await res.json();
+      if (json && json.success && Array.isArray(json.data)) {
+        const remoteClaims: CashbackClaim[] = json.data;
+        const localClaims = this.getClaims();
+        // Merge remote (authoritative) + any local claims not yet in remote
+        const mergedMap = new Map<string, CashbackClaim>();
+        for (const c of remoteClaims) {
+          mergedMap.set(c.serialNumber.trim().toUpperCase(), c);
+        }
+        for (const c of localClaims) {
+          const key = c.serialNumber.trim().toUpperCase();
+          if (!mergedMap.has(key)) {
+            mergedMap.set(key, c);
+          }
+        }
+        const merged = Array.from(mergedMap.values()).sort(
+          (a, b) => new Date(b.claimedAt).getTime() - new Date(a.claimedAt).getTime()
+        );
+        localStorage.setItem(STORAGE_KEYS.CLAIMS, JSON.stringify(merged));
+        return merged;
+      }
+    } catch (e) {
+      console.warn('Could not sync electrician claims from server:', e);
+    }
+
+    return this.getClaims();
   },
 
   isSerialAlreadyClaimed(serial: string): boolean {
@@ -66,7 +105,7 @@ export const ElectricianService = {
     if (this.isSerialAlreadyClaimed(cleanSerial)) {
       return {
         success: false,
-        message: `Serial ${cleanSerial} has already been claimed by you!`
+        message: `This token (${cleanSerial}) is already used! Each fan can only be claimed once.`
       };
     }
 
@@ -84,9 +123,9 @@ export const ElectricianService = {
         ) {
           return {
             success: false,
-            message: `This fan (${cleanSerial}) has already been claimed by ${
+            message: `This token (${cleanSerial}) is already used! Claimed by ${
               cert.electricianClaim.electricianName || 'another electrician'
-            }. Each fan can only be claimed once!`
+            }.`
           };
         }
 
