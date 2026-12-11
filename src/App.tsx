@@ -95,7 +95,18 @@ export const App: React.FC = () => {
     }
   };
 
-  const totalEarnings = claims.reduce((acc, c) => acc + c.amount, 0);
+  const totalEarnings = claims
+    .filter(c => c.status === 'credited')
+    .reduce((acc, c) => acc + c.amount, 0);
+
+  // Auto-refresh claims every 10s so Admin approvals appear live as Credited
+  useEffect(() => {
+    if (!profile?.phone) return;
+    const interval = setInterval(() => {
+      ElectricianService.fetchElectricianClaims(profile.phone).then(setClaims);
+    }, 10000);
+    return () => clearInterval(interval);
+  }, [profile?.phone]);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900">

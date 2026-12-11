@@ -123,9 +123,7 @@ export const ElectricianService = {
         ) {
           return {
             success: false,
-            message: `This token (${cleanSerial}) is already used! Claimed by ${
-              cert.electricianClaim.electricianName || 'another electrician'
-            }.`
+            message: `This token (${cleanSerial}) is already used! Claimed by an electrician.`
           };
         }
 
@@ -233,8 +231,8 @@ export const ElectricianService = {
       batchNumber: params.batchNumber,
       amount: rewardAmount,
       claimedAt: new Date().toISOString(),
-      status: 'credited',
-      utrNumber: utr,
+      status: 'processing',
+      utrNumber: 'PENDING-APPROVAL',
       upiId: params.electrician.upiId
     };
 
