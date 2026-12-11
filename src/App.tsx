@@ -14,6 +14,7 @@ export const App: React.FC = () => {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [successClaim, setSuccessClaim] = useState<CashbackClaim | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [pendingSerial, setPendingSerial] = useState<string | null>(null);
 
   // Initialize profile & claims on load
   useEffect(() => {
@@ -25,11 +26,15 @@ export const App: React.FC = () => {
     }
     setClaims(ElectricianService.getClaims());
 
-    // Check if URL has ?serial=... or ?sn=...
+    // Check if URL has ?serial=... or ?sn=... or ?verify=...
     const urlParams = new URLSearchParams(window.location.search);
     const sn = urlParams.get('serial') || urlParams.get('sn') || urlParams.get('verify');
     if (sn) {
-      handleProcessSerial(sn);
+      if (saved) {
+        handleProcessSerial(sn, saved);
+      } else {
+        setPendingSerial(sn);
+      }
     }
   }, []);
 
@@ -37,11 +42,18 @@ export const App: React.FC = () => {
     ElectricianService.saveProfile(newProfile);
     setProfile(newProfile);
     setIsProfileModalOpen(false);
+    if (pendingSerial) {
+      const snToProcess = pendingSerial;
+      setPendingSerial(null);
+      handleProcessSerial(snToProcess, newProfile);
+    }
   };
 
-  const handleProcessSerial = async (rawSerial: string) => {
+  const handleProcessSerial = async (rawSerial: string, activeProfile?: ElectricianProfile | null) => {
     setErrorMessage(null);
-    if (!profile) {
+    const currentProfile = activeProfile ?? profile ?? ElectricianService.getProfile();
+    if (!currentProfile) {
+      setPendingSerial(rawSerial);
       setIsProfileModalOpen(true);
       return;
     }
@@ -58,7 +70,7 @@ export const App: React.FC = () => {
       productName: unit.productName,
       modelNumber: unit.modelNumber,
       batchNumber: unit.batchNumber,
-      electrician: profile
+      electrician: currentProfile
     });
 
     if (submitResult.success) {
