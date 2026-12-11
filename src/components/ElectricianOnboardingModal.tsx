@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ElectricianProfile } from '../types';
-import { Zap, User, Phone, CreditCard, MapPin, X, ShieldCheck } from 'lucide-react';
+import { Zap, User, Phone, MapPin, X, ShieldCheck } from 'lucide-react';
 
 interface ElectricianOnboardingModalProps {
   initialProfile?: ElectricianProfile | null;
@@ -17,7 +17,7 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
 }) => {
   const [name, setName] = useState(initialProfile?.name || '');
   const [phone, setPhone] = useState(initialProfile?.phone || '');
-  const [upiId, setUpiId] = useState(initialProfile?.upiId || '');
+  const [isUpiConfirmed, setIsUpiConfirmed] = useState(!!initialProfile?.upiId);
   const [city, setCity] = useState(initialProfile?.city || 'Karur');
   const [error, setError] = useState<string | null>(null);
 
@@ -25,13 +25,18 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
     e.preventDefault();
     setError(null);
 
-    if (!name.trim() || !phone.trim() || !upiId.trim()) {
-      setError('Please fill in your Name, Phone Number, and UPI ID.');
+    if (!name.trim() || !phone.trim()) {
+      setError('Please enter your Technician / Shop Name and 10-digit Mobile Number.');
       return;
     }
 
-    if (!upiId.includes('@')) {
-      setError('Please enter a valid UPI ID (e.g. 9842012345@upi or name@okaxis).');
+    if (phone.trim().length < 10) {
+      setError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+
+    if (!isUpiConfirmed) {
+      setError('Please confirm that the mobile number provided is your active UPI payment number.');
       return;
     }
 
@@ -39,7 +44,7 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
       id: initialProfile?.id || `elec-${Date.now()}`,
       name: name.trim(),
       phone: phone.trim(),
-      upiId: upiId.trim(),
+      upiId: phone.trim(),
       city: city.trim() || 'Karur',
       registeredAt: initialProfile?.registeredAt || new Date().toISOString()
     };
@@ -73,8 +78,8 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
           </h2>
           <p className="text-xs text-slate-500 mt-1 leading-relaxed">
             {initialProfile 
-              ? 'Update your UPI payment ID to receive ₹50 instant cashback upon fan installation.' 
-              : 'Register your technician details once. Every time you install and scan a Grand Air fan, ₹50 will be credited directly to your UPI account!'}
+              ? 'Update your mobile number and confirm it is linked to your UPI account for ₹50 instant cashback.' 
+              : 'Register your technician details once. Every time you install and scan a Grand Air fan, ₹50 will be credited directly to your UPI-linked mobile number!'}
           </p>
         </div>
 
@@ -131,24 +136,18 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
             </div>
           </div>
 
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-bold text-emerald-800">
-                UPI ID (For Instant ₹50 Transfer) *
-              </label>
-              <span className="text-[10px] text-slate-400">GPay / PhonePe / Paytm</span>
-            </div>
-            <div className="relative">
-              <CreditCard className="w-4 h-4 text-emerald-600 absolute left-3.5 top-3" />
+          <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+            <label className="flex items-start gap-2.5 cursor-pointer select-none">
               <input
-                type="text"
-                required
-                value={upiId}
-                onChange={(e) => setUpiId(e.target.value)}
-                placeholder="Enter your UPI ID"
-                className="w-full bg-emerald-50/50 border border-emerald-300 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-900 font-mono placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition-all font-semibold"
+                type="checkbox"
+                checked={isUpiConfirmed}
+                onChange={(e) => setIsUpiConfirmed(e.target.checked)}
+                className="mt-0.5 w-4 h-4 rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500 cursor-pointer flex-shrink-0"
               />
-            </div>
+              <span className="text-xs font-semibold text-emerald-950 leading-relaxed">
+                I confirm that the mobile number provided above{phone.trim() ? ` (${phone.trim()})` : ''} is my active UPI payment number (GPay / PhonePe / Paytm) for receiving ₹50 cashback. *
+              </span>
+            </label>
           </div>
 
           <div>
