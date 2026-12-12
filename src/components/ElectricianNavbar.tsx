@@ -19,20 +19,20 @@ export const ElectricianNavbar: React.FC<ElectricianNavbarProps> = ({
 }) => {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 text-slate-900 shadow-xs">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div className="max-w-5xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
         {/* Brand */}
-        <div className="flex items-center gap-3 cursor-pointer select-none">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-600/20">
+        <div className="flex items-center gap-2 sm:gap-3 cursor-pointer select-none min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 flex-shrink-0">
             <Zap className="w-5 h-5 fill-white" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-black text-sm tracking-wide text-slate-900">GRAND AIR</span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <span className="font-black text-xs sm:text-sm tracking-wide text-slate-900 whitespace-nowrap">GRAND AIR</span>
               <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase">
                 Electrician
               </span>
             </div>
-            <div className="text-[10px] text-slate-400 font-semibold tracking-tight">
+            <div className="hidden sm:block text-[10px] text-slate-400 font-semibold tracking-tight">
               Technician Partner Club • Instant UPI Cashback
             </div>
           </div>
@@ -42,10 +42,10 @@ export const ElectricianNavbar: React.FC<ElectricianNavbarProps> = ({
         {profile ? (
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Wallet Pill */}
-            <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl shadow-xs">
-              <Wallet className="w-4 h-4 text-emerald-600" />
+            <div className="flex items-center gap-1.5 sm:gap-2 bg-emerald-50 border border-emerald-200 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl shadow-xs">
+              <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 flex-shrink-0" />
               <div>
-                <div className="text-[9px] text-emerald-700 uppercase font-bold tracking-wider">Earnings</div>
+                <div className="hidden sm:block text-[9px] text-emerald-700 uppercase font-bold tracking-wider">Earnings</div>
                 <div className="text-xs font-black text-emerald-800 font-mono">₹{totalEarnings}</div>
               </div>
             </div>

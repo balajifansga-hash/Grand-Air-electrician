@@ -14,8 +14,8 @@ export const RewardSuccessModal: React.FC<RewardSuccessModalProps> = ({
   onScanAnother
 }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-md bg-white border border-emerald-200 rounded-3xl p-6 sm:p-8 shadow-2xl text-slate-900 text-center space-y-6 my-6">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-md animate-fade-in overflow-y-auto">
+      <div className="relative w-full max-w-md bg-white border border-emerald-200 rounded-3xl p-5 sm:p-8 shadow-2xl text-slate-900 text-center space-y-5 sm:space-y-6 my-4 sm:my-6">
         {/* Celebration Badge */}
         <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center mx-auto shadow-xl shadow-emerald-600/30 animate-bounce">
           <Zap className="w-9 h-9 text-white fill-white" />
