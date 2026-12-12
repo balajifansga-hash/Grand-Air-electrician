@@ -1,4 +1,5 @@
 import React from 'react';
+import { GrandAirLogo } from './GrandAirLogo';
 import { ElectricianProfile } from '../types';
 import { Zap, Wallet, UserCheck, Settings, LogOut } from 'lucide-react';
 
@@ -27,7 +28,7 @@ export const ElectricianNavbar: React.FC<ElectricianNavbarProps> = ({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="font-black text-xs sm:text-sm tracking-wide text-slate-900 whitespace-nowrap">GRAND AIR</span>
+              <GrandAirLogo variant="dark" accent="emerald" className="h-6 sm:h-7 w-auto" />
               <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase">
                 Electrician
               </span>

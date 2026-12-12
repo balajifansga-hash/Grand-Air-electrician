@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GrandAirLogo } from './GrandAirLogo';
 import { ElectricianProfile } from '../types';
 import { Zap, User, Phone, MapPin, X, ShieldCheck } from 'lucide-react';
 
@@ -65,10 +66,11 @@ export const ElectricianOnboardingModal: React.FC<ElectricianOnboardingModalProp
         )}
 
         {/* Header Icon */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center shadow-md shadow-emerald-600/25">
             <Zap className="w-6 h-6 text-white fill-white" />
           </div>
+          <GrandAirLogo variant="dark" accent="emerald" className="h-7 w-auto" />
         </div>
 
         {/* Title */}
