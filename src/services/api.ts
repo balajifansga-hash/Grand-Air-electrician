@@ -59,25 +59,12 @@ export const ElectricianService = {
         signal: AbortSignal.timeout(25000)
       });
       const json = await res.json();
-      if (json && json.success && Array.isArray(json.data)) {
-        const remoteClaims: CashbackClaim[] = json.data;
-        const localClaims = this.getClaims();
-        // Merge remote (authoritative) + any local claims not yet in remote
-        const mergedMap = new Map<string, CashbackClaim>();
-        for (const c of remoteClaims) {
-          mergedMap.set(c.serialNumber.trim().toUpperCase(), c);
-        }
-        for (const c of localClaims) {
-          const key = c.serialNumber.trim().toUpperCase();
-          if (!mergedMap.has(key)) {
-            mergedMap.set(key, c);
-          }
-        }
-        const merged = Array.from(mergedMap.values()).sort(
+      if (res.ok && json && json.success && Array.isArray(json.data)) {
+        const remoteClaims: CashbackClaim[] = [...json.data].sort(
           (a, b) => new Date(b.claimedAt).getTime() - new Date(a.claimedAt).getTime()
         );
-        localStorage.setItem(STORAGE_KEYS.CLAIMS, JSON.stringify(merged));
-        return merged;
+        localStorage.setItem(STORAGE_KEYS.CLAIMS, JSON.stringify(remoteClaims));
+        return remoteClaims;
       }
     } catch (e) {
       console.warn('Could not sync electrician claims from server:', e);
