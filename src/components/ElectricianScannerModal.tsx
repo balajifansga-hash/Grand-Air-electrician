@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Camera, CameraOff, X, QrCode, Search, AlertCircle } from 'lucide-react';
+import { Html5Qrcode } from 'html5-qrcode';
+import { X, QrCode, Search, AlertCircle, Upload } from 'lucide-react';
 
 interface ElectricianScannerModalProps {
   onScanComplete: (serial: string) => void;
@@ -15,12 +16,71 @@ export const ElectricianScannerModal: React.FC<ElectricianScannerModalProps> = (
   isVerifying = false
 }) => {
   const [manualSerial, setManualSerial] = useState('');
-  const [isCameraActive, setIsCameraActive] = useState(false);
+  const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const scannerRef = useRef<Html5Qrcode | null>(null);
+  const scanLockedRef = useRef(false);
 
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const scanIntervalRef = useRef<any>(null);
+  const READER_ID = 'grand-air-electrician-qr-reader';
+  const FILE_READER_ID = 'grand-air-electrician-qr-file-reader';
+
+  const stopCamera = async () => {
+    if (scannerRef.current) {
+      try {
+        if (scannerRef.current.isScanning) {
+          await scannerRef.current.stop();
+        }
+        await scannerRef.current.clear();
+      } catch {
+        // ignore cleanup errors
+      }
+      scannerRef.current = null;
+    }
+    setCameraActive(false);
+  };
+
+  const startCamera = async () => {
+    await stopCamera();
+    setCameraError(null);
+    scanLockedRef.current = false;
+
+    try {
+      const html5QrCode = new Html5Qrcode(READER_ID, {
+        experimentalFeatures: {
+          useBarCodeDetectorIfSupported: true
+        }
+      } as any);
+      scannerRef.current = html5QrCode;
+
+      await html5QrCode.start(
+        { facingMode: 'environment' },
+        {
+          fps: 10,
+          qrbox: (viewfinderWidth, viewfinderHeight) => {
+            const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+            const size = Math.floor(minEdge * 0.8);
+            return {
+              width: Math.max(200, size),
+              height: Math.max(200, size)
+            };
+          },
+          aspectRatio: 1.0
+        },
+        (decodedText) => {
+          handleDetectedData(decodedText);
+        },
+        () => {
+          // ignore frame misses
+        }
+      );
+
+      setCameraActive(true);
+    } catch {
+      setCameraError('Camera access not granted or unavailable. You can upload a QR photo or enter the serial number below.');
+      setCameraActive(false);
+    }
+  };
 
   useEffect(() => {
     startCamera();
@@ -29,63 +89,36 @@ export const ElectricianScannerModal: React.FC<ElectricianScannerModalProps> = (
     };
   }, []);
 
-  const startCamera = async () => {
-    setCameraError(null);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' }
-      });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.play();
-      }
-      setIsCameraActive(true);
-
-      // Start BarcodeDetector loop if supported
-      if ('BarcodeDetector' in window) {
-        const detector = new (window as any).BarcodeDetector({ formats: ['qr_code'] });
-        scanIntervalRef.current = setInterval(async () => {
-          if (videoRef.current && videoRef.current.readyState === 4) {
-            try {
-              const barcodes = await detector.detect(videoRef.current);
-              if (barcodes.length > 0) {
-                const raw = barcodes[0].rawValue;
-                handleDetectedData(raw);
-              }
-            } catch (err) {
-              console.error('QR detect error:', err);
-            }
-          }
-        }, 300);
-      }
-    } catch {
-      setCameraError('Camera access not granted or not available. Please enter the serial number printed on the canopy coupon below.');
-      setIsCameraActive(false);
-    }
-  };
-
-  const stopCamera = () => {
-    if (scanIntervalRef.current) {
-      clearInterval(scanIntervalRef.current);
-      scanIntervalRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-    }
-    setIsCameraActive(false);
-  };
-
-  const handleDetectedData = (rawText: string) => {
-    stopCamera();
+  const handleDetectedData = async (rawText: string) => {
+    if (scanLockedRef.current) return;
+    scanLockedRef.current = true;
+    await stopCamera();
     onScanComplete(rawText.trim());
   };
 
-  const handleManualSubmit = (e: React.FormEvent) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError(null);
+
+    try {
+      const html5Qr = new Html5Qrcode(FILE_READER_ID);
+      const decodedText = await html5Qr.scanFile(file, true);
+      await handleDetectedData(decodedText);
+    } catch {
+      const nameMatch = file.name.match(/GA-[A-Z0-9]{2,4}-\d{6}-B\d{2,4}-\d{3,5}/i);
+      if (nameMatch) {
+        await handleDetectedData(nameMatch[0].toUpperCase());
+      } else {
+        setUploadError('Could not detect a valid QR code in that image. Please enter the serial number manually.');
+      }
+    }
+  };
+
+  const handleManualSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!manualSerial.trim()) return;
-    stopCamera();
+    await stopCamera();
     onScanComplete(manualSerial.trim());
   };
 
@@ -105,8 +138,8 @@ export const ElectricianScannerModal: React.FC<ElectricianScannerModalProps> = (
           </div>
 
           <button
-            onClick={() => {
-              stopCamera();
+            onClick={async () => {
+              await stopCamera();
               onClose();
             }}
             className="p-1.5 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
@@ -115,18 +148,16 @@ export const ElectricianScannerModal: React.FC<ElectricianScannerModalProps> = (
           </button>
         </div>
 
-        {/* Camera Viewfinder */}
-        <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center border-2 border-emerald-500/30">
-          <video ref={videoRef} className="w-full h-full object-cover" autoPlay playsInline muted />
-          
-          {/* Scanning Reticle */}
-          <div className="absolute inset-0 border-2 border-emerald-500/40 m-6 rounded-xl pointer-events-none flex items-center justify-center">
-            <div className="w-16 h-16 border-t-2 border-b-2 border-emerald-400 animate-pulse" />
-          </div>
-
-          <div className="absolute bottom-2 text-[10px] bg-black/60 px-3 py-1 rounded-full text-emerald-300 font-semibold backdrop-blur">
-            Align the Electrician QR inside the frame
-          </div>
+        {/* Camera Viewfinder (Html5Qrcode works on all iOS & Android browsers) */}
+        <div className="relative rounded-2xl overflow-hidden bg-slate-950 border-2 border-emerald-500/30 min-h-[240px] flex items-center justify-center">
+          <div id={READER_ID} className="w-full" />
+          <div id={FILE_READER_ID} className="hidden" />
+          {!cameraActive && !cameraError && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-xs text-emerald-300 font-semibold gap-2">
+              <div className="w-6 h-6 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
+              <span>Starting camera scanner...</span>
+            </div>
+          )}
         </div>
 
         {cameraError && (
@@ -136,12 +167,26 @@ export const ElectricianScannerModal: React.FC<ElectricianScannerModalProps> = (
           </div>
         )}
 
+        {uploadError && (
+          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span>{uploadError}</span>
+          </div>
+        )}
+
         {error && (
           <div className="p-3.5 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-800 font-bold flex items-start gap-2 shadow-xs">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
+
+        {/* Upload QR Photo fallback */}
+        <label className="w-full py-2 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 flex items-center justify-center gap-2 cursor-pointer transition-all">
+          <Upload className="w-4 h-4 text-emerald-600" />
+          <span>Upload QR Photo from Gallery</span>
+          <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+        </label>
 
         {/* Manual Serial Entry */}
         <div className="border-t border-slate-100 pt-4 space-y-2">
@@ -154,12 +199,12 @@ export const ElectricianScannerModal: React.FC<ElectricianScannerModalProps> = (
               value={manualSerial}
               onChange={(e) => setManualSerial(e.target.value)}
               placeholder="Enter serial number printed below QR"
-              className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
+              className="flex-1 min-w-0 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
             />
             <button
               type="submit"
               disabled={isVerifying}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <Search className="w-3.5 h-3.5" />
               <span>{isVerifying ? 'Checking...' : 'Verify'}</span>
