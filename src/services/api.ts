@@ -105,8 +105,9 @@ export const ElectricianService = {
       if (json && json.genuine) {
         const cert = json.certificate || {};
         if (
-          cert.electricianClaim &&
-          (cert.electricianClaim.electricianName || cert.electricianClaim.electricianPhone)
+          cert.isElectricianClaimed ||
+          (cert.electricianClaim &&
+            (cert.electricianClaim.electricianName || cert.electricianClaim.electricianPhone))
         ) {
           return {
             success: false,
