@@ -15,7 +15,7 @@ export interface CashbackClaim {
   batchNumber: string;
   amount: number; // ₹50
   claimedAt: string;
-  status: 'credited' | 'processing';
+  status: 'pending' | 'under_review' | 'approved' | 'processing' | 'paid' | 'credited' | 'rejected' | 'failed';
   utrNumber: string;
   upiId: string;
 }
