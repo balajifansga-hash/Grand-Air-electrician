@@ -96,7 +96,7 @@ export const App: React.FC = () => {
   };
 
   const totalEarnings = claims
-    .filter(c => c.status === 'credited')
+    .filter(c => c.status === 'paid' || c.status === 'credited')
     .reduce((acc, c) => acc + c.amount, 0);
 
   // Auto-refresh claims every 10s so Admin approvals appear live as Credited

@@ -3,9 +3,10 @@ import { ElectricianProfile, CashbackClaim, FanUnitDetails } from '../types';
 const getApiBase = (): string => {
   const env = (import.meta as any).env;
   if (env && env.VITE_API_URL) {
-    return String(env.VITE_API_URL).trim().replace(/\/$/, '');
+    const customUrl = String(env.VITE_API_URL).trim().replace(/\/$/, '');
+    return customUrl.endsWith('/api') ? customUrl : `${customUrl}/api`;
   }
-  if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+  if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
     return 'http://localhost:5000/api';
   }
   return 'https://grand-air-backend.onrender.com/api';
@@ -131,43 +132,23 @@ export const ElectricianService = {
               color: 'Brown / Black',
               warrantyMonths: 24
             },
-            qcPassed: true,
-            verificationCode: cert.verificationCode || 'V-CODE',
+            qcPassed: cert.qcPassed ?? true,
+            verificationCode: cert.verificationCode || '',
             electricianAmount: cert.electricianAmount !== undefined ? Number(cert.electricianAmount) : 50
           }
         };
       }
-    } catch {
-      // Fallback: If backend is offline, support valid Grand Air serial format
-    }
 
-    if (match) {
       return {
-        success: true,
-        data: {
-          serialNumber: cleanSerial,
-          productName: 'Grand Air Active Air High-Torque Fan',
-          modelNumber: 'Active Air 1200mm',
-          batchNumber: 'BATCH-2026',
-          plantLocation: 'Karur Plant Line #1',
-          manufacturingDate: new Date().toISOString(),
-          specsSnapshot: {
-            sweepMm: 1200,
-            rpm: 370,
-            powerWatts: 55,
-            color: 'Glossy Brown',
-            warrantyMonths: 24
-          },
-          qcPassed: true,
-          verificationCode: 'V-GENUINE'
-        }
+        success: false,
+        message: json?.message || `Serial "${cleanSerial}" was not found in Grand Air official records.`
+      };
+    } catch {
+      return {
+        success: false,
+        message: 'Unable to reach Grand Air verification server. Please check your connection and try again.'
       };
     }
-
-    return {
-      success: false,
-      message: 'Invalid serial number. Please ensure you are scanning a genuine Grand Air fan.'
-    };
   },
 
   async submitCashbackClaim(params: {
@@ -180,10 +161,7 @@ export const ElectricianService = {
   }): Promise<{ success: boolean; utr: string; message?: string }> {
     const match = params.serialNumber.match(/GA-[A-Z0-9]{2,4}-\d{6}-B\d{2,4}-\d{3,5}/i);
     const cleanSerial = match ? match[0].toUpperCase() : params.serialNumber.trim().toUpperCase();
-    const utr = `GA-UTR-${Math.floor(100000 + Math.random() * 900000)}`;
-    let rewardAmount = params.amount !== undefined ? Number(params.amount) : 50;
 
-    // Post to backend so admin can view and approve with 1 click
     try {
       const res = await fetch(`${API_BASE}/units/${encodeURIComponent(cleanSerial)}/claim-cashback`, {
         method: 'POST',
@@ -191,40 +169,41 @@ export const ElectricianService = {
         body: JSON.stringify({
           electricianName: params.electrician.name,
           electricianPhone: params.electrician.phone,
-          electricianUpiId: params.electrician.upiId,
-          amount: rewardAmount
-        })
+          electricianUpiId: params.electrician.upiId
+        }),
+        signal: AbortSignal.timeout(25000)
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
       if (!res.ok || !json?.success) {
         return {
           success: false,
           utr: '',
-          message: json?.message || `Serial ${cleanSerial} has already been claimed.`
+          message: json?.message || `Unable to submit claim for ${cleanSerial}.`
         };
       }
-      if (json.data?.amount !== undefined) {
-        rewardAmount = Number(json.data.amount);
-      }
-      console.log('⚡ [CLAIM POSTED]', json.message);
-    } catch (e) {
-      console.warn('Backend claim failed, keeping local copy:', e);
+
+      const rewardAmount = json.data?.amount !== undefined ? Number(json.data.amount) : (params.amount ?? 50);
+      const claim: CashbackClaim = {
+        id: `claim-${Date.now()}`,
+        serialNumber: cleanSerial,
+        productName: params.productName,
+        modelNumber: params.modelNumber,
+        batchNumber: params.batchNumber,
+        amount: rewardAmount,
+        claimedAt: json.data?.claimedAt || new Date().toISOString(),
+        status: 'pending',
+        utrNumber: '',
+        upiId: params.electrician.upiId
+      };
+
+      this.saveClaim(claim);
+      return { success: true, utr: 'PENDING-APPROVAL' };
+    } catch {
+      return {
+        success: false,
+        utr: '',
+        message: 'Unable to reach Grand Air server. Your cashback claim was not submitted — please retry when online.'
+      };
     }
-
-    const claim: CashbackClaim = {
-      id: `claim-${Date.now()}`,
-      serialNumber: cleanSerial,
-      productName: params.productName,
-      modelNumber: params.modelNumber,
-      batchNumber: params.batchNumber,
-      amount: rewardAmount,
-      claimedAt: new Date().toISOString(),
-      status: 'processing',
-      utrNumber: 'PENDING-APPROVAL',
-      upiId: params.electrician.upiId
-    };
-
-    this.saveClaim(claim);
-    return { success: true, utr };
   }
 };
